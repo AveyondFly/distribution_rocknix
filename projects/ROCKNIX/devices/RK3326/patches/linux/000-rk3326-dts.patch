@@ -49,7 +49,7 @@ index 9137dd76e72c..882b91d8468d 100644
  	};
  
  	arm-pmu {
-@@ -348,6 +339,46 @@ power-domain@PX30_PD_GPU {
+@@ -348,6 +339,50 @@ power-domain@PX30_PD_GPU {
  		};
  	};
  
@@ -91,12 +91,16 @@ index 9137dd76e72c..882b91d8468d 100644
 +			opp-hz = /bits/ 64 <528000000>;
 +			opp-microvolt = <975000>;
 +		};
++		opp-666000000 {
++			opp-hz = /bits/ 64 <666000000>;
++			opp-microvolt = <1050000>;
++		};
 +	};
 +
  	pmugrf: syscon@ff010000 {
  		compatible = "rockchip,px30-pmugrf", "syscon", "simple-mfd";
  		reg = <0x0 0xff010000 0x0 0x1000>;
-@@ -1065,21 +1082,25 @@ nfc: nand-controller@ff3b0000 {
+@@ -1065,21 +1086,25 @@ nfc: nand-controller@ff3b0000 {
  	gpu_opp_table: opp-table-1 {
  		compatible = "operating-points-v2";
  
@@ -138,7 +142,7 @@ index 9137dd76e72c..882b91d8468d 100644
 +		};
  	};
  
-@@ -1091,10 +1096,25 @@ gpu: gpu@ff400000 {
+@@ -1091,10 +1100,25 @@ gpu: gpu@ff400000 {
  			     <GIC_SPI 45 IRQ_TYPE_LEVEL_HIGH>;
  		interrupt-names = "job", "mmu", "gpu";
  		clocks = <&cru SCLK_GPU>;

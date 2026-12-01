@@ -352,6 +352,10 @@
 	};
 };
 
+&dmc {
+	center-supply = <&vdd_logic>;
+};
+
 &dsi_dphy {
 	status = "okay";
 };

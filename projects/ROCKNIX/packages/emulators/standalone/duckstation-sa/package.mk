@@ -5,16 +5,20 @@ PKG_NAME="duckstation-sa"
 PKG_LICENSE="GPLv3"
 PKG_DEPENDS_TARGET="toolchain"
 PKG_SITE="https://github.com/stenzek/duckstation"
-PKG_VERSION="0.1-10861"
+PKG_VERSION="0.1-12870"
 PKG_LONGDESC="Fast PlayStation 1 emulator for x86-64/AArch32/AArch64 "
 PKG_TOOLCHAIN="manual"
 
+# Numbered tags no longer publish AppImages. Stable builds are the floating
+# "latest" tag; PKG_VERSION is the version string inside that build.
 case ${TARGET_ARCH} in
   x86_64)
-    PKG_URL="${PKG_SITE}/releases/download/v${PKG_VERSION}/DuckStation-x64.AppImage"
+    PKG_URL="${PKG_SITE}/releases/download/latest/DuckStation-x64.AppImage"
+    PKG_SHA256="c1366ee5933d80a9df7ec337bf023da6ebaf92518b65df8a76c0dcc177b17a82"
   ;;
   aarch64)
-    PKG_URL="${PKG_SITE}/releases/download/v${PKG_VERSION}/DuckStation-arm64.AppImage"
+    PKG_URL="${PKG_SITE}/releases/download/latest/DuckStation-arm64.AppImage"
+    PKG_SHA256="3cd9e8465a6979e98eea69f5c512d4764b9f1f9d8cc58422665eede4b0a3e045"
   ;;
 esac
 

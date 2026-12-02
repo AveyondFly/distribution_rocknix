@@ -8,7 +8,7 @@ PKG_SECTION="emulation" # Do not change to virtual or makeinstall_target will no
 PKG_LONGDESC="Emulation metapackage."
 PKG_TOOLCHAIN="manual"
 
-PKG_EMUS="amiberry flycast-sa flycast2022-sa gzdoom-sa hatarisa hypseus-singe moonlight mupen64plus-sa openbor openbor-ff free-j2me pico-8 ppsspp-sa vice-sa wine cpymo mrp-sa krkr2-sa eka2l1-sa onscripter-sa ruffle-sa"
+PKG_EMUS="amiberry dsperate-sa flycast-sa flycast2022-sa gzdoom-sa hatarisa hypseus-singe moonlight mupen64plus-sa openbor openbor-ff free-j2me pico-8 ppsspp-sa vice-sa wine cpymo mrp-sa krkr2-sa eka2l1-sa onscripter-sa ruffle-sa"
 EMUS_32BIT=""
 
 case "${ARCH}" in
@@ -928,6 +928,7 @@ makeinstall_target() {
       add_emu_core nds retroarch melondsds false
     ;;
   esac
+  add_emu_core nds dsperate dsperate-sa false
   add_es_system nds
 
   ### Nintendo DSiWare
@@ -940,6 +941,7 @@ makeinstall_target() {
       add_emu_core ndsiware melonds melonds-sa false
     ;;
   esac
+  add_emu_core ndsiware dsperate dsperate-sa false
   add_es_system ndsiware
 
   ### Nintendo NES

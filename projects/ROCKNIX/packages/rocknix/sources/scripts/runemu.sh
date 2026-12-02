@@ -221,6 +221,9 @@ case ${EMULATOR} in
 
     ### Configure specific emulator requirements
     case ${CORE} in
+      azahar)
+        RETROARCH_APPEND_CONFIG+="|/usr/config/retroarch/azahar-append.cfg"
+      ;;
       freej2me*)
         ${VERBOSE} && log $0 "Setup freej2me requirements."
         /usr/bin/freej2me.sh
@@ -238,7 +241,7 @@ case ${EMULATOR} in
     esac
 
 
-    RUNTHIS='${EMUPERF} /usr/bin/${RABIN} -L /tmp/cores/${CORE}_libretro.so --config ${RETROARCH_TEMP_CONFIG} --appendconfig ${RETROARCH_APPEND_CONFIG} "${ROMNAME}"'
+    RUNTHIS='${EMUPERF} /usr/bin/${RABIN} -L /tmp/cores/${CORE}_libretro.so --config ${RETROARCH_TEMP_CONFIG} --appendconfig "${RETROARCH_APPEND_CONFIG}" "${ROMNAME}"'
 
     CONTROLLERCONFIG="${ARGUMENTS#*--controllers=*}"
 

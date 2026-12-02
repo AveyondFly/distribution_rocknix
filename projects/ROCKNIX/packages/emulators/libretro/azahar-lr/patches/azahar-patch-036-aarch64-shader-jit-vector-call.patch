@@ -1,0 +1,15 @@
+ROCKNIX #3516 with context updated for Azahar 2127.0.1.
+https://github.com/ROCKNIX/distribution/pull/3516
+
+--- a/src/common/aarch64/oaknut_util.h
++++ b/src/common/aarch64/oaknut_util.h
+@@ -44,7 +44,8 @@
+     // X16(IP0) and X17(IP1) is the standard veneer register
+     // LR is also available as an intermediate register
+     // https://developer.arm.com/documentation/102374/0101/Procedure-Call-Standard
+-    code.MOVP2R(oaknut::util::X16, reinterpret_cast<const void*>(f));
++    // Keep the target address absolute when moving the generated code.
++    code.MOV(oaknut::util::X16, reinterpret_cast<std::uintptr_t>(f));
+     code.BLR(oaknut::util::X16);
+ }
+ 

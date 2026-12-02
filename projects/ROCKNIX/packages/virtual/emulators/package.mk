@@ -110,6 +110,14 @@ case "${DEVICE}" in
     ;;
 esac
 
+if [ "${ARCH}" = "aarch64" ] && [ "${VULKAN_SUPPORT}" = "yes" ]; then
+  case "${DEVICE}" in
+    RK3566|RK356X|RK3588|SDM845|SM8250|SM8550|SM8650|S922X)
+      PKG_EMUS+=" armsx2-sa"
+      ;;
+  esac
+fi
+
 # Split building emulators into 2 stages, needed to fit the jobs into the 6 hour GH runner time limit.
 case "${TARGET_TYPE}" in
   cores_only)
@@ -1105,13 +1113,19 @@ makeinstall_target() {
   add_es_system psx
 
   ### Sony Playstation 2
-  case ${DEVICE} in
-    RK356X|A527|RK3399|RK3588|SDM845|SM8250|SM8550|SM8650|S922X)
-      add_emu_core ps2 aethersx2 aethersx2-sa true
-      add_es_system ps2
+  if listcontains "${PKG_EMUS}" armsx2-sa; then
+    add_emu_core ps2 armsx2 armsx2-sa true
+    install_script "Start ARMSX2.sh"
+    if listcontains "${PKG_EMUS}" aethersx2-sa; then
+      add_emu_core ps2 aethersx2 aethersx2-sa false
       install_script "Start AetherSX2.sh"
-      ;;
-  esac
+    fi
+    add_es_system ps2
+  elif listcontains "${PKG_EMUS}" aethersx2-sa; then
+    add_emu_core ps2 aethersx2 aethersx2-sa true
+    add_es_system ps2
+    install_script "Start AetherSX2.sh"
+  fi
 
   ### Sony Playstation 3
   case ${DEVICE} in

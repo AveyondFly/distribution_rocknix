@@ -1,0 +1,199 @@
+--- a/yabause/src/retro_arena/InputManager.cpp
++++ b/yabause/src/retro_arena/InputManager.cpp
+@@ -528,22 +528,22 @@
+   }
+ 
+   Input result;
+-  inputconfig->getInputByName("a", &result);
++  inputconfig->getInputByName("y", &result);
+   player[guid]["a"] ={ { "type", input_types[result.type] },{ "id", result.id },{ "value", result.value } };
+ 
+   inputconfig->getInputByName("b", &result);
+   player[guid]["b"] = { { "type", input_types[result.type] },{ "id", result.id },{ "value", result.value } };
+ 
+-  inputconfig->getInputByName("rightshoulder", &result);
++  inputconfig->getInputByName("a", &result);
+   player[guid]["c"] = { { "type", input_types[result.type] },{ "id", result.id },{ "value", result.value } } ;
+ 
+   inputconfig->getInputByName("x", &result);
+   player[guid]["x"] = { { "type", input_types[result.type] },{ "id", result.id },{ "value", result.value } };
+ 
+-  inputconfig->getInputByName("y", &result);
++  inputconfig->getInputByName("leftshoulder", &result);
+   player[guid]["y"] = { { "type", input_types[result.type] },{ "id", result.id },{ "value", result.value } };
+ 
+-  inputconfig->getInputByName("leftshoulder", &result);
++  inputconfig->getInputByName("rightshoulder", &result);
+   player[guid]["z"] = { { "type", input_types[result.type] },{ "id", result.id },{ "value", result.value } };
+ 
+   inputconfig->getInputByName("lefttrigger", &result);
+@@ -1370,9 +1370,7 @@
+ 
+ std::string InputManager::getConfigPath()
+ {
+-  std::string path = getenv("HOME");
+-  path += "/.emulationstation/es_temporaryinput.cfg";
+-  return path;
++  return "/storage/.config/yabasanshiro/input.cfg";
+ }
+ 
+ bool InputManager::initialized() const
+--- a/yabause/src/retro_arena/Preference.cpp
++++ b/yabause/src/retro_arena/Preference.cpp
+@@ -16,6 +16,8 @@
+   }else{
+     input_trace_filename = filename;
+   }
++
++  const std::string legacy_filename = "/storage/.config/yabasanshiro/" + input_trace_filename + ".config";
+ 
+   /* Strip the ROM file extension, so the config is "<game name>.config"
+      regardless of the image format (.chd, .iso, .cue, ...). Only the last
+@@ -28,8 +30,7 @@
+       input_trace_filename = input_trace_filename.substr(0, punkt);
+   }
+ 
+-  std::string home_dir = getenv("HOME");
+-  home_dir += "/.yabasanshiro/";
++  const std::string home_dir = "/storage/.config/yabasanshiro/";
+ 
+   this->filename = home_dir + input_trace_filename + ".config";
+ 
+@@ -37,6 +38,11 @@
+ 
+   try{
+     std::ifstream fin( this->filename );
++    // Import the config naming used by the previous ROCKNIX package.
++    if (!fin && this->filename != legacy_filename) {
++      fin.open(legacy_filename);
++      if (fin) this->filename = legacy_filename;
++    }
+     this->existed_before = fin.good();
+     fin >> j;
+     fin.close();
+@@ -48,7 +54,7 @@
+ Preference::~Preference(){
+   /* If no config exists for this game, create one with default values.
+      Without a config there is no "state path", and save states would
+-     silently end up in ~/.yabasanshiro. An existing file is never
++     silently end up in /storage/.config/yabasanshiro. An existing file is never
+      overwritten here. */
+   if (!this->existed_before) create_defaults();
+ 
+@@ -57,7 +63,7 @@
+ }
+ 
+ /* Creates a missing per-game config with default values. The values are
+-   built in; only `state path` is taken from `~/.yabasanshiro/default.config`
++   built in; only `state path` is taken from `/storage/.config/yabasanshiro/default.config`
+    if it is set there. */
+ void Preference::create_defaults(){
+   /* Another Preference instance may have created the file since this one was
+@@ -80,14 +86,14 @@
+   tmpl["texcache persist"]         = true;
+ 
+   /* "state path" has no built-in default, since the directory may not exist
+-     on another device. It is taken from the global `~/.yabasanshiro/default.config`
++     on another device. It is taken from the global `/storage/.config/yabasanshiro/default.config`
+      if present there; otherwise it is omitted and the emulator falls back to
+      the user directory. Only this key is copied, because default.config also
+      holds menu values that do not belong in a per-game config. */
+   {
+     const char * hd = getenv("HOME");
+     if (hd != NULL) {
+-      std::string gpath = std::string(hd) + "/.yabasanshiro/default.config";
++      std::string gpath = "/storage/.config/yabasanshiro/default.config";
+       try{
+         std::ifstream gin( gpath );
+         if (gin.good()) {
+@@ -165,7 +171,7 @@
+   try {
+     const char * hd = getenv("HOME");
+     if (hd != NULL) {
+-      std::ifstream gin( std::string(hd) + "/.yabasanshiro/default.config" );
++      std::ifstream gin( "/storage/.config/yabasanshiro/default.config" );
+       if (gin.good()) {
+         json global; gin >> global;
+         json::iterator it = global.find(key);
+@@ -178,8 +184,7 @@
+ }
+ 
+ static std::string GlobalPath(){
+-  const char * hd = getenv("HOME");
+-  return std::string(hd != NULL ? hd : "") + "/.yabasanshiro/default.config";
++  return "/storage/.config/yabasanshiro/default.config";
+ }
+ 
+ int Preference::getIntOnlyGlobal( const std::string & key , int defaultv ){
+--- a/yabause/src/retro_arena/main.cpp
++++ b/yabause/src/retro_arena/main.cpp
+@@ -387,7 +387,7 @@
+   }
+ 
+   res = YabauseInit(&yinit);
+-  { /* Cheats for the game from ~/.yabasanshiro/cheats/*.cht (libretro format, Action Replay codes).
++  { /* Cheats for the game from /storage/.config/yabasanshiro/cheats/*.cht (libretro format, Action Replay codes).
+        Names are compared without bracket tags and punctuation ("Burning Rangers (Europe).chd" ~
+        "Burning Rangers (USA).cht"); the same region is preferred, files in the RetroArch save format
+        ("(RetroArch)") come last. Entries picked in the menu are stored in the game config as
+@@ -403,7 +403,7 @@
+       for (char c : n) if (isalnum((unsigned char)c)) k += (char)tolower((unsigned char)c);
+       return k;
+     };
+-    std::string game(cdpath), dir = std::string(getenv("HOME") ? getenv("HOME") : ".") + "/.yabasanshiro/cheats/";
++    std::string game(cdpath), dir = "/storage/.config/yabasanshiro/cheats/";
+     std::string gk = key(game), best;
+     int bestscore = -100;
+     const char *regions[] = { "Europe", "USA", "Japan" };
+@@ -479,15 +479,14 @@
+   //printf("\033[2J");
+ 
+   // Inisialize home directory
+-  std::string home_dir = getenv("HOME");
+-  home_dir += "/.yabasanshiro/";
++  const std::string home_dir = "/storage/.config/yabasanshiro/";
+   struct stat st = {0};
+   if (stat(home_dir.c_str(), &st) == -1) {
+     mkdir(home_dir.c_str(), 0700);
+   }  
+-  std::string bckup_dir = home_dir + "backup.bin";
++  std::string bckup_dir = "/storage/roms/bios/yabasanshiro/backup.bin";
+   strcpy( buppath, bckup_dir.c_str() );
+-  strcpy( s_savepath, home_dir.c_str() );
++  strcpy( s_savepath, "/storage/roms/savestates/saturn/yabasanshiro/" );
+   g_keymap_filename = home_dir + "keymapv2.json";
+ 
+   std::string current_exec_name = argv[0]; // Name of the current exec program
+--- a/yabause/src/retro_arena/MenuScreen.cpp
++++ b/yabause/src/retro_arena/MenuScreen.cpp
+@@ -342,7 +342,7 @@
+                "the password (only for the first login), the game disc hash, unlocks and the game status "
+                "go to retroachievements.org; the privacy policy of retroachievements.org applies there. "
+                "This program has no server and no telemetry. On the device only the user name and a "
+-               "login token are kept, in ~/.yabasanshiro/retroachievements.cfg, until you log out.", 16);
++               "login token are kept, in /storage/.config/yabasanshiro/retroachievements.cfg, until you log out.", 16);
+           Button *btn = new Button(imageWindow, "Close");
+           btn->setCallback([this]() {
+             this->popActiveMenu();
+@@ -618,7 +618,7 @@
+     RA_SetIndicators(!st.indicators);
+     raStatusUpdate(true);
+   });
+-  Label * hint = new Label(popup, "Hardcore: no Load State. Switching to Hardcore needs a reset of the game (red Reset button), switching back works at once. Or create ~/.yabasanshiro/retroachievements.cfg with username= and password=", "sans", 18);
++  Label * hint = new Label(popup, "Hardcore: no Load State. Switching to Hardcore needs a reset of the game (red Reset button), switching back works at once. Or create /storage/.config/yabasanshiro/retroachievements.cfg with username= and password=", "sans", 18);
+   hint->setFixedWidth(340);
+   ra_status_lbl_->setCaption("Not logged in");   /* refreshed when the dialog opens */
+ }
+--- a/yabause/src/retro_arena/RetroAchievements.cpp
++++ b/yabause/src/retro_arena/RetroAchievements.cpp
+@@ -167,9 +167,7 @@
+ std::atomic<int> g_resp_pending(0);
+ 
+ std::string cfg_path() {
+-  const char* h = getenv("HOME");
+-  std::string home = (h && h[0]) ? h : "/home/ark";
+-  return home + "/.yabasanshiro/retroachievements.cfg";
++  return "/storage/.config/yabasanshiro/retroachievements.cfg";
+ }
+ 
+ std::string trim(const std::string & s) {

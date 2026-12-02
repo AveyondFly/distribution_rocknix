@@ -1,0 +1,126 @@
+--- a/yabause/src/CMakeLists.txt
++++ b/yabause/src/CMakeLists.txt
+@@ -726,14 +726,14 @@
+     set (MUSASHI_GENERATED_HEADERS
+         ${CMAKE_CURRENT_BINARY_DIR}/musashi/m68kops.h)
+ 
+-    include(ExternalProject)
+-    ExternalProject_Add(m68kmake
+-        DOWNLOAD_COMMAND ""
+-        SOURCE_DIR ${CMAKE_CURRENT_SOURCE_DIR}/musashi
+-        CMAKE_GENERATOR "${CMAKE_GENERATOR}"
+-        INSTALL_COMMAND ""
+-        BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/musashi
+-    )
++    add_custom_command(OUTPUT ${MUSASHI_GENERATED_SOURCES} ${MUSASHI_GENERATED_HEADERS}
++        COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/musashi"
++        COMMAND "${CMAKE_BINARY_DIR}/m68kmake_host" "${CMAKE_CURRENT_BINARY_DIR}/musashi/"
++                "${CMAKE_CURRENT_SOURCE_DIR}/musashi/m68k_in.c"
++        DEPENDS "${CMAKE_BINARY_DIR}/m68kmake_host" musashi/m68k_in.c
++        VERBATIM)
++
++    add_custom_target(m68kmake DEPENDS ${MUSASHI_GENERATED_SOURCES} ${MUSASHI_GENERATED_HEADERS})
+ 
+     add_definitions(-DHAVE_MUSASHI=1)
+ 
+@@ -1038,17 +1038,9 @@
+ 
+ #-----------------------------------------------------------------------
+ # libCHD
+-include( ${CMAKE_SOURCE_DIR}/CMake/Packages/external_libchdr.cmake )
+-include( ${CMAKE_SOURCE_DIR}/CMake/Packages/external_zlib.cmake )
+-#include_directories(${zlib_INCLUDE_DIR})
+-add_dependencies(yabause libchdr)
+-#add_dependencies(yabause zlib)
+-
+-if(WIN32)
+-	# Windows need to build zlib
+-	add_dependencies(yabause zlib)
+-	include_directories(${zlib_INCLUDE_DIR})
+-endif()
++find_path(LIBCHDR_INCLUDE_DIR NAMES chd.h PATH_SUFFIXES libchdr REQUIRED)
++target_include_directories(yabause PRIVATE ${LIBCHDR_INCLUDE_DIR})
++set(LIBCHDR_LIBRARIES chdr-static flac-static crypto-static lzma-static)
+ 
+ if (YAB_WANT_C68K)
+ 	add_dependencies(yabause c68kinc)
+--- a/yabause/src/retro_arena/CMakeLists.txt
++++ b/yabause/src/retro_arena/CMakeLists.txt
+@@ -15,44 +15,17 @@
+ 	return()
+ endif (NOT OPENGLES2_FOUND)
+ 
+-set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -std=c++11")
++set(CMAKE_CXX_STANDARD 17)
+ 
+ add_subdirectory(pugixml)
+ add_subdirectory(nanogui-sdl)
+ 
+-#include( ../glfw/external_zlib.cmake )
+-include( ${CMAKE_SOURCE_DIR}/CMake/Packages/external_libpng.cmake )
++find_package(PNG REQUIRED)
++find_package(ZLIB REQUIRED)
++find_package(nlohmann_json CONFIG REQUIRED)
+ 
+-#------------------------------------------------------------------------------
+-# nlohmann/json
+-#  * sets EXTERNAL_JSON_INCLUDE_DIR 
+-
+-ExternalProject_Add(
+-     Json
+-     PREFIX ${CMAKE_CURRENT_BINARY_DIR}/Json
+-     GIT_REPOSITORY https://github.com/nlohmann/json.git
+-     # For shallow git clone (without downloading whole history)
+-     #GIT_SHALLOW 1
+-     # For point at certain tag
+-     GIT_TAG v3.2.0
+-     #disables auto update on every build
+-     UPDATE_DISCONNECTED 1
+-     #disable following
+-     CONFIGURE_COMMAND "" BUILD_COMMAND "" INSTALL_DIR "" INSTALL_COMMAND ""
+-     )
+- # Update json target
+- add_custom_target(external-Json-update
+-     COMMENT "Updated Nlohmann/Json"
+-     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}/Json/src/Json
+-     COMMAND ${GIT_EXECUTABLE} pull
+-     DEPENDS Json)
+-# set include directory
+-set(EXTERNAL_JSON_INCLUDE_DIR "${CMAKE_CURRENT_BINARY_DIR}/Json/src/Json/single_include")
+-
+-set(PORT_INCLUDE_DIRS ${EXTERNAL_JSON_INCLUDE_DIR} ${SDL2_INCLUDE_DIR} ${png_INCLUDE_DIR} ${zlib_INCLUDE_DIR} )
+-set(PORT_LIBRARIES ${SDL2_LIBRARY} ${OPENGLES2_LIBRARIES} ${png_STATIC_LIBRARIES} ${zlib_STATIC_LIBRARIES} )
+-
+-message("Nlohmann/json dir =" ${EXTERNAL_JSON_INCLUDE_DIR})
++set(PORT_INCLUDE_DIRS ${SDL2_INCLUDE_DIR})
++set(PORT_LIBRARIES ${SDL2_LIBRARY} ${OPENGLES2_LIBRARIES} PNG::PNG ZLIB::ZLIB nlohmann_json::nlohmann_json)
+ 
+ set(yabause_ra_SOURCES
+ 	main.cpp
+@@ -94,11 +67,8 @@
+ link_directories( ${link_directories} ${LIBCHDR_LIB_DIR} )
+ include_directories( ${PORT_INCLUDE_DIRS} "nanogui-sdl/include" "nanogui-sdl/ext/eigen" "rcheevos/include" "rcheevos/src" )
+ add_executable(yabause-retro-arena ${yabause_ra_SOURCES})
+-target_link_libraries(yabause-retro-arena yabause  pugixml ${YABAUSE_LIBRARIES} ${PORT_LIBRARIES} nanogui stdc++fs  ${LIBCHDR_LIBRARIES} )
+-target_link_libraries( yabause-retro-arena ${LIBCHDR_LIBRARIES} )
+-target_link_libraries( yabause-retro-arena ${zlib_STATIC_LIBRARIES} )
+-target_link_libraries( yabause-retro-arena dl pthread )   # RetroAchievements: libcurl via dlopen, login thread
+-add_dependencies(yabause-retro-arena Json png zlib libchdr )
++target_link_libraries(yabause-retro-arena yabause pugixml ${YABAUSE_LIBRARIES}
++                      nanogui stdc++fs ${LIBCHDR_LIBRARIES} ${PORT_LIBRARIES} dl pthread)
+ yab_port_success(yabause-retro-arena)
+ set_target_properties(yabause-retro-arena PROPERTIES OUTPUT_NAME yabasanshiro)
+ 
+--- a/yabause/src/retro_arena/nanogui-sdl/CMakeLists.txt
++++ b/yabause/src/retro_arena/nanogui-sdl/CMakeLists.txt
+@@ -127,8 +127,8 @@
+ # Run bin2c on resource files
+ add_custom_command(
+   OUTPUT nanogui_resources.cpp nanogui_resources.h
+-  COMMAND ./bin2c ARGS ${bin2c_cmdline}
+-  DEPENDS bin2c ${resources}
++  COMMAND "${CMAKE_BINARY_DIR}/bin2c_host" ARGS ${bin2c_cmdline}
++  DEPENDS "${CMAKE_BINARY_DIR}/bin2c_host" ${resources}
+   COMMENT "Running bin2c"
+   PRE_BUILD VERBATIM)
+ 

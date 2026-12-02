@@ -1,0 +1,94 @@
+--- a/yabause/src/titan/titan.c
++++ b/yabause/src/titan/titan.c
+@@ -207,7 +207,7 @@
+ }
+ 
+ #define DECLARE_PRIORITY_THREAD(FUNC_NAME, THREAD_NUMBER) \
+-void FUNC_NAME(void* data) \
++static void *FUNC_NAME(void* data) \
+ { \
+    for (;;) \
+    { \
+--- a/yabause/src/vidsoft.c
++++ b/yabause/src/vidsoft.c
+@@ -2087,7 +2087,7 @@
+ }vidsoft_thread_context;
+ 
+ #define DECLARE_THREAD(NAME, LAYER, FUNC) \
+-void NAME(void * data) \
++static void *NAME(void * data) \
+ { \
+    for (;;) \
+    { \
+@@ -2116,7 +2116,7 @@
+ 
+ //////////////////////////////////////////////////////////////////////////////
+ 
+-void VidsoftVdp1Thread(void* data)
++static void *VidsoftVdp1Thread(void* data)
+ {
+    for (;;)
+    {
+@@ -2150,7 +2150,7 @@
+ 
+ }
+ 
+-void VidsoftSpriteThread(void * data)
++static void *VidsoftSpriteThread(void * data)
+ {
+    for (;;)
+    {
+--- a/yabause/src/vidogl.c
++++ b/yabause/src/vidogl.c
+@@ -4125,7 +4125,7 @@
+ /*------------------------------------------------------------------------------
+  Rotate Screen drawing
+  ------------------------------------------------------------------------------*/
+-void Vdp2DrawRotationThread(void * p) {
++static void *Vdp2DrawRotationThread(void * p) {
+ #if RBG_PROFILE
+   u64 before;
+   u64 now;
+@@ -4170,6 +4170,7 @@
+     YGL_THREAD_DEBUG("Vdp2DrawRotationThread out %d\n", curret_rbg->vdp2_sync_flg);
+ 
+   }
++  return NULL;
+ }
+ 
+ // Texture cache persistence: reusable fixed-size atlas slot for the RBG/line textures. These are rewritten
+--- a/yabause/src/scsp.c
++++ b/yabause/src/scsp.c
+@@ -5971,7 +5971,7 @@
+    titles (needed e.g. by Thunder Force V, which lost frames and ran slowly with 1); 1 is the former behaviour. */
+ #define SCSP_SYNCS_PER_FRAME 4
+ 
+-void ScspAsynMainCpuTime( void * p ){
++static void *ScspAsynMainCpuTime( void * p ){
+ 
+   u64 before;
+   u64 now;
+@@ -6053,10 +6053,11 @@
+     setM68kDoneCounter(pre_m68k_cycle);
+   }
+   YabThreadWake(YAB_THREAD_SCSP);
+-}
+-
+-
+-void ScspAsynMainRealtime(void * p) {
++  return NULL;
++}
++
++
++static void *ScspAsynMainRealtime(void * p) {
+ 
+   u64 before;
+   u64 now;
+@@ -6251,6 +6252,7 @@
+     }
+   }
+   YabThreadWake(YAB_THREAD_SCSP);
++  return NULL;
+ }
+ 
+ 

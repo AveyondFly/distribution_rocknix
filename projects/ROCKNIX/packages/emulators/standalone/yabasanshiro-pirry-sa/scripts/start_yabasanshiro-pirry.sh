@@ -53,31 +53,25 @@ then
   fi
 fi
 
-BIOS=""
-GAME=$(echo "${1}"| sed "s#^/.*/##")
-PLATFORM=$(echo "${2}"| sed "s#^/.*/##")
-USE_BIOS=$(get_setting use_hlebios "${PLATFORM}" "${GAME}")
-if [ ! "${USE_BIOS}" = 1 ]
-then
-  USE_BIOS=$(get_setting use_hlebios "${PLATFORM}")
-fi
-
-if [ "$USE_BIOS" = 1 ]
-then
-  for BIOS in saturn_bios.bin sega_101.bin mpr-17933.bin mpr-18811-mx.ic1 mpr-19367-mx.ic1 stvbios.zip
-  do
-    BIOS=$(find /storage/roms/bios -name ${BIOS} -print 2>/dev/null)
-    if [ ! -z "${BIOS}" ]
-    then
-      BIOS="-b ${BIOS}"
+BIOS_ARGS=()
+GAME="${1##*/}"
+PLATFORM="${2##*/}"
+if [ "$(get_setting use_hlebios "${PLATFORM}" "${GAME}")" = 1 ]; then
+  for name in saturn_bios.bin sega_101.bin mpr-17933.bin mpr-18811-mx.ic1 mpr-19367-mx.ic1; do
+    BIOS=$(find -L /storage/roms/bios -type f -name "${name}" -print -quit 2>/dev/null)
+    if [ -n "${BIOS}" ]; then
+      BIOS_ARGS=(-b "${BIOS}")
       break
     fi
   done
 fi
 
-if [ ! -e "${CONFIG_DIR}/${GAME}.config" ]
-then
-  cp -f ${SOURCE_DIR}/.config "${CONFIG_DIR}/${GAME}.config"
+# Pirry creates a config for the first disc when launching a playlist.
+if [[ "${GAME,,}" != *.m3u ]]; then
+  GAME_CONFIG="${CONFIG_DIR}/${GAME%.*}.config"
+  if [ ! -e "${GAME_CONFIG}" ] && [ ! -e "${CONFIG_DIR}/${GAME}.config" ]; then
+    cp -f "${SOURCE_DIR}/.config" "${GAME_CONFIG}"
+  fi
 fi
 
 #Set the cores to use
@@ -93,5 +87,9 @@ else
   unset EMUPERF
 fi
 
-echo "Command: yabasanshiro -r 2 -i "${1}" ${BIOS}" >>/var/log/exec.log 2>&1
-${EMUPERF} yabasanshiro -r 2 -i "${1}" ${BIOS} >>/var/log/exec.log 2>&1 ||:
+{
+  printf 'Command: yabasanshiro'
+  printf ' %q' -r 3 -i "${1}" "${BIOS_ARGS[@]}"
+  printf '\n'
+  ${EMUPERF} yabasanshiro -r 3 -i "${1}" "${BIOS_ARGS[@]}" || :
+} >>/var/log/exec.log 2>&1

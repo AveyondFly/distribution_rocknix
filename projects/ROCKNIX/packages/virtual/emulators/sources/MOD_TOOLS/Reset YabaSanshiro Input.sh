@@ -19,7 +19,7 @@ done
 
 if [ -z "${SETUP_BIN}" ]; then
   echo "错误：未找到 ${SETUP_BIN}" >&2
-  echo "请先安装 yabasanshiro-sa 包。" >&2
+  echo "请先安装 yabasanshiro-pirry-sa 包。" >&2
   exit 1
 fi
 

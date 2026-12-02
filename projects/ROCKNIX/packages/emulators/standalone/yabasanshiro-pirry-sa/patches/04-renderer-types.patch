@@ -1,0 +1,114 @@
+--- a/yabause/src/vidsoft.c
++++ b/yabause/src/vidsoft.c
+@@ -1312,7 +1312,7 @@
+          if (info->linescreen > 1)
+          {
+             lineColorAddr = (T1ReadWord(ram, lineAddr) & 0x780) | p->linescreen;
+-            lineColor = Vdp2ColorRamGetColor(lineColorAddr, color_ram);
++            lineColor = Vdp2ColorRamGetColorSoft(lineColorAddr, color_ram);
+             lineAddr += lineInc;
+             TitanPutLineHLine(info->linescreen, j, COLSAT2YAB32(0x3F, lineColor));
+          }
+@@ -1521,7 +1521,7 @@
+       for (i = 0; i < vdp2height; i++)
+       {
+          color = T1ReadWord(Vdp2Ram, scrAddr) & 0x7FF;
+-         dot = Vdp2ColorRamGetColor(color, Vdp2ColorRam);
++         dot = Vdp2ColorRamGetColorSoft(color, Vdp2ColorRam);
+          scrAddr += 2;
+ 
+          TitanPutLineHLine(1, i, COLSAT2YAB32(alpha, dot));
+@@ -1531,7 +1531,7 @@
+    {
+       /* single color, implemented but not tested... */
+       color = T1ReadWord(Vdp2Ram, scrAddr) & 0x7FF;
+-      dot = Vdp2ColorRamGetColor(color, Vdp2ColorRam);
++      dot = Vdp2ColorRamGetColorSoft(color, Vdp2ColorRam);
+       for (i = 0; i < vdp2height; i++)
+          TitanPutLineHLine(1, i, COLSAT2YAB32(alpha, dot));
+    }
+@@ -3720,7 +3720,7 @@
+                      continue;
+                   }
+ 
+-                  dot = Vdp2ColorRamGetColor(vdp1coloroffset + pixel,color_ram);
++                  dot = Vdp2ColorRamGetColorSoft(vdp1coloroffset + pixel,color_ram);
+ 
+                   if (TestBothWindow(vdp2_regs->WCTLD >> 8, colorcalcwindow, i, i2) && (vdp2_regs->CCCTL & 0x40))
+                   {
+@@ -3809,7 +3809,7 @@
+                      continue;
+                   }
+ 
+-                  dot = Vdp2ColorRamGetColor(vdp1coloroffset + pixel, color_ram);
++                  dot = Vdp2ColorRamGetColorSoft(vdp1coloroffset + pixel, color_ram);
+ 
+                   if (TestBothWindow(vdp2_regs->WCTLD >> 8, colorcalcwindow, i, i2) && (vdp2_regs->CCCTL & 0x40))
+                   {
+--- a/yabause/src/vidogl.c
++++ b/yabause/src/vidogl.c
+@@ -994,7 +994,7 @@
+         } else if ((dot | colorBank) == nromal_shadow) {
+           *td++ = VDP1COLOR(1, 0, priority, 1, 0);
+         } else {
+-          const int colorindex = (dot | colorBank);
++          u16 colorindex = dot | colorBank;
+           if ((colorindex & 0x8000) && spctl_dc) {
+             *td++ = VDP1COLOR(0, colorcl, priority, 0, VDP1COLOR16TO24(colorindex));
+           } else {
+@@ -1042,8 +1042,9 @@
+              *td++ = VDP1COLOR(0, colorcl, priority, 0, VDP1COLOR16TO24(dot));
+           }
+           else {
+-            Vdp1MaskSpritePixel(spctl_typ, &dot, &colorcl);
+-            *td++ = VDP1COLOR(1, colorcl, priority, 0, dot );
++            u16 colorindex = dot;
++            Vdp1MaskSpritePixel(spctl_typ, &colorindex, &colorcl);
++            *td++ = VDP1COLOR(1, colorcl, priority, 0, colorindex);
+           }
+         }
+       }
+--- a/yabause/src/osdcore.h
++++ b/yabause/src/osdcore.h
+@@ -89,6 +89,7 @@
+ } OSD_struct;
+ 
+ int OSDInit(int coreid);
++void OSDDeInit(void);
+ int OSDChangeCore(int coreid);
+ 
+ void OSDPushMessage(int msgtype, int ttl, const char * message, ...);
+--- a/yabause/src/ygles.c
++++ b/yabause/src/ygles.c
+@@ -1029,7 +1029,7 @@
+         if (w_ & 0x8000) {
+           _Ygl->CpuWriteFrameBuffer[texaddr] = VDP1COLOR(0, 0, 0, 0, VDP1COLOR16TO24(w_));
+         } else {
+-          u32 v_ = w_;
++          u16 v_ = w_;
+           spritepixelinfo_struct spi = {0};
+           Vdp1GetSpritePixelInfo(Vdp2Regs->SPCTL & 0x0F, &v_, &spi);
+           _Ygl->CpuWriteFrameBuffer[texaddr] = VDP1COLOR(1, spi.colorcalc, spi.priority, 0, v_);
+@@ -1044,8 +1044,9 @@
+       else
+       {
+         spritepixelinfo_struct spi = {0};
+-        Vdp1GetSpritePixelInfo(Vdp2Regs->SPCTL & 0x0F, &val, &spi);
+-        _Ygl->CpuWriteFrameBuffer[texaddr] = VDP1COLOR(1, spi.colorcalc, spi.priority, 0, val);
++        u16 color = val;
++        Vdp1GetSpritePixelInfo(Vdp2Regs->SPCTL & 0x0F, &color, &spi);
++        _Ygl->CpuWriteFrameBuffer[texaddr] = VDP1COLOR(1, spi.colorcalc, spi.priority, 0, color);
+       }
+       break;
+     case 2:
+--- a/yabause/src/yglshaderes.c
++++ b/yabause/src/yglshaderes.c
+@@ -4757,7 +4757,7 @@
+     GLint compiled, linked;
+ 
+     const GLchar * fxaa_v[] = { Yglprg_fxaa_v, NULL };
+-    GLchar * fxaa_f[2] = { Yglprg_fxaa_f_option_nv, Yglprg_fxaa_f };
++    const GLchar *fxaa_f[2] = { Yglprg_fxaa_f_option_nv, Yglprg_fxaa_f };
+ 
+     if (strstr(glGetString(GL_VENDOR), "NVIDIA") == NULL){
+       fxaa_f[0] = Yglprg_fxaa_f_option_others;

@@ -18,7 +18,7 @@ if [ ! -e "/storage/.configured" ]
 then
   tocon "Initializing configuration..."
   # Copy config files
-  rsync -a --ignore-existing --exclude={es_features.cfg,es_systems.cfg} /usr/config/* /storage/.config/ >/var/log/configure.log 2>&1
+  rsync -a --ignore-existing --exclude={es_features.cfg,es_systems.cfg,es_systems_lite.cfg} /usr/config/* /storage/.config/ >/var/log/configure.log 2>&1
 
   if [ -d "/usr/lib/autostart/quirks/platforms/${HW_DEVICE}/config" ]
   then
@@ -55,10 +55,12 @@ then
     rm -f /storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt  >/dev/null 2>&1
     ln -s /usr/config/SDL-GameControllerDB/gamecontrollerdb.txt /storage/.config/SDL-GameControllerDB/gamecontrollerdb.txt  >/dev/null 2>&1
 
-    ### Remove and link es configs so they are managed with OS updates.
-    for es_cfg in es_features.cfg es_systems.cfg
+    ### Link ES configs so they are managed with OS updates.
+    for es_cfg in es_features.cfg es_systems.cfg es_systems_lite.cfg
     do
-      ln -s /usr/config/emulationstation/${es_cfg} /storage/.config/emulationstation/${es_cfg}  >/dev/null 2>&1
+      es_source="/usr/config/emulationstation/${es_cfg}"
+      [ -f "${es_source}" ] || continue
+      ln -s "${es_source}" "/storage/.config/emulationstation/${es_cfg}" >/dev/null 2>&1
     done
   fi
 

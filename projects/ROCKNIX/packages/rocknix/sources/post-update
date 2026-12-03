@@ -26,11 +26,18 @@ then
   EXCLUDE="--exclude=configs"
 fi
 
-### Remove and link es configs so they are managed with OS updates.
-for es_cfg in es_features.cfg es_systems.cfg
+### Link ES configs so they are managed with OS updates.
+for es_cfg in es_features.cfg es_systems.cfg es_systems_lite.cfg
 do
-  mv /storage/.config/emulationstation/${es_cfg} /storage/.config/emulationstation/last_${es_cfg} >/dev/null 2>&1
-  ln -s /usr/config/emulationstation/${es_cfg} /storage/.config/emulationstation/${es_cfg}  >/dev/null 2>&1
+  es_source="/usr/config/emulationstation/${es_cfg}"
+  es_target="/storage/.config/emulationstation/${es_cfg}"
+  [ -f "${es_source}" ] || continue
+  [ "$(readlink "${es_target}")" != "${es_source}" ] || continue
+
+  if [ -e "${es_target}" ] || [ -L "${es_target}" ]; then
+    mv -T "${es_target}" "/storage/.config/emulationstation/last_${es_cfg}" || continue
+  fi
+  ln -s "${es_source}" "${es_target}"
 done
 
 rsync -a --delete ${EXCLUDE} /usr/config/system/ /storage/.config/system/

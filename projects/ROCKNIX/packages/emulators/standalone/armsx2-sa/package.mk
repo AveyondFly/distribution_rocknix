@@ -15,6 +15,12 @@ PKG_LONGDESC="ARMSX2 is a native AArch64 PlayStation 2 emulator based on PCSX2."
 PKG_TOOLCHAIN="manual"
 PKG_BUILD_FLAGS="speed"
 
+case "${DEVICE}" in
+  RK3566|RK356X|RK3588|S922X)
+    PKG_DEPENDS_TARGET+=" malisx2"
+    ;;
+esac
+
 configure_target() {
   export CFLAGS="${CFLAGS//-mabi=lp64/}"
   export CXXFLAGS="${CXXFLAGS//-mabi=lp64/}"

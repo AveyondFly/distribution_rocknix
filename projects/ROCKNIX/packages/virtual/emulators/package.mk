@@ -116,6 +116,11 @@ if [ "${ARCH}" = "aarch64" ] && [ "${VULKAN_SUPPORT}" = "yes" ]; then
       PKG_EMUS+=" armsx2-sa"
       ;;
   esac
+  case "${DEVICE}" in
+    RK3566|RK356X|SDM845|SM8250|SM8550|SM8650|S922X)
+      LIBRETRO_CORES+=" hakux-lr"
+      ;;
+  esac
 fi
 
 # Split building emulators into 2 stages, needed to fit the jobs into the 6 hour GH runner time limit.
@@ -1305,14 +1310,18 @@ makeinstall_target() {
   add_emu_core x1 retroarch x1 true
   add_es_system x1
 
-  ### Microsoft XBox
-  case ${DEVICE} in
-    SDM845|SM8250|SM8550|SM8650)
-      add_emu_core xbox xemu xemu-sa true
-      add_es_system xbox
-      install_script "Start Xemu.sh"
-      ;;
-  esac
+  ### Microsoft Xbox
+  if listcontains "${PKG_EMUS}" xemu-sa; then
+    add_emu_core xbox xemu xemu-sa true
+    if listcontains "${LIBRETRO_CORES}" hakux-lr; then
+      add_emu_core xbox retroarch hakux-lr false
+    fi
+    add_es_system xbox
+    install_script "Start Xemu.sh"
+  elif listcontains "${LIBRETRO_CORES}" hakux-lr; then
+    add_emu_core xbox retroarch hakux-lr true
+    add_es_system xbox
+  fi
 
   ### Sinclair ZX Spectrum
   add_emu_core zxspectrum retroarch fuse

@@ -224,6 +224,9 @@ case ${EMULATOR} in
       azahar)
         RETROARCH_APPEND_CONFIG+="|/usr/config/retroarch/azahar-append.cfg"
       ;;
+      hakux-lr)
+        RETROARCH_APPEND_CONFIG+="|/usr/config/retroarch/hakux-lr-append.cfg"
+      ;;
       freej2me*)
         ${VERBOSE} && log $0 "Setup freej2me requirements."
         /usr/bin/freej2me.sh

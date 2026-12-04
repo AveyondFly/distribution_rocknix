@@ -35,6 +35,19 @@ if [ ! -f "${DSPERATE_INI}" ]; then
 	cp -f "${CONFIG_SOURCE}" "${DSPERATE_INI}" || exit 1
 fi
 
+# Use the same BIOS database paths as DraStic.
+CHEAT_LINK="${CONF_DIR}/usrcheat.dat"
+if [ ! -e "${CHEAT_LINK}" ] && [ ! -L "${CHEAT_LINK}" ]; then
+	case "$(get_setting language)" in
+		zh_*|zh-*) CHEAT_LOCALE=zh_CN ;;
+		*) CHEAT_LOCALE=es_EN ;;
+	esac
+	CHEAT_DB="/storage/roms/bios/nds/${CHEAT_LOCALE}/usrcheat.dat"
+	if [ -s "${CHEAT_DB}" ]; then
+		ln -sT "${CHEAT_DB}" "${CHEAT_LINK}"
+	fi
+fi
+
 #Ini key helper
 set_ini_key() {
 	if grep -q "^[[:space:]]*${1}[[:space:]]*=" "${DSPERATE_INI}"; then

@@ -26,6 +26,7 @@ gba_saves = /storage/roms/gba
 screenshots = /storage/roms/screenshots
 states = /storage/roms/savestates/nds/dsperate
 cache = /storage/.cache/dsperate
+cheats = /storage/.config/dsperate/usrcheat.dat
 
 [loader]
 
@@ -55,7 +56,7 @@ stylus_button = +righttrigger
 [padhotkeys]
 modifier = back
 quit = mod+start
-pause = mod+x
+pause = mod+y
 fast_forward = mod+b
 fast_forward_toggle = mod++righttrigger
 save_state = mod+rightshoulder
@@ -66,7 +67,7 @@ layout_next = mod+dpup
 layout_prev = mod+dpdown
 screen_swap = mod++lefttrigger
 mic = none
-fps = mod+y
+fps = mod+x
 
 [cheevos]
 enabled = false

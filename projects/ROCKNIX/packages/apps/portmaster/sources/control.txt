@@ -55,7 +55,7 @@ case "${QUIRK_DEVICE}" in
     LOWRES="N"
     ANALOG_STICKS="1"
   ;;
-  "ODROID-GO Advance*"|"Powkiddy RGB10")
+  "ODROID-GO Advance*"|"Powkiddy RGB10"|"Powkiddy RGB20")
     param_device="oga"
     LOWRES="Y"
     ANALOG_STICKS="1"

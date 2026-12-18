@@ -282,6 +282,7 @@ ALL_DEVICES: Dict[str, DtbEntry] = {
     "PowKiddy RGBV10": DtbEntry("rk3326-powkiddy-rgbv10.dtb", 101),
     "PowKiddy RGB10X": DtbEntry("rk3326-powkiddy-rgb10x.dtb", 101),
     "PowKiddy RGB10S": DtbEntry("rk3326-powkiddy-rgb10s.dtb", 101),
+    "PowKiddy RGB20": DtbEntry("rk3326-powkiddy-rgb20.dtb", 101),
     "PowKiddy RGB2OS": DtbEntry("rk3326-powkiddy-rgb20s.dtb", 202),
     "PowKiddy RGB10Max1": DtbEntry("rk3326-powkiddy-rgb10max1.dtb", 101),
     "PowKiddy RGB10Max2": DtbEntry("rk3326-powkiddy-rgb10max2.dtb", 101),
@@ -447,6 +448,7 @@ DEVICE_TRANSLATIONS = {
     "PowKiddy RGB10": "PowKiddy RGB10",
     "PowKiddy RGB10X": "PowKiddy RGB10X",
     "PowKiddy RGB10S": "PowKiddy RGB10S",
+    "PowKiddy RGB20": "PowKiddy RGB20",
     "PowKiddy RGB2OS": "PowKiddy RGB2OS",
     "PowKiddy RGB10Max1": "PowKiddy RGB10Max1",
 

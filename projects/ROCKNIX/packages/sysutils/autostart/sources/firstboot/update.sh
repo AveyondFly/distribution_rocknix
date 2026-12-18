@@ -762,7 +762,12 @@ case "${QUIRK_DEVICE}" in
         echo "${QUIRK_DEVICE}"
         Set_system "RGB10"
         amixer -c 0 -M cset name="Playback Mux" HP
-	set_setting key.dpad.events 1
+        set_setting key.dpad.events 1
+    ;;
+    "Powkiddy RGB20")
+        echo "${QUIRK_DEVICE}"
+        Set_system "RGB20"
+        amixer -c 0 -M cset name="Playback Mux" HP
     ;;
     "Powkiddy RGB20S")
         echo "${QUIRK_DEVICE}"

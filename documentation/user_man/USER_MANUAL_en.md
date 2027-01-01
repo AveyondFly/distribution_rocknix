@@ -101,7 +101,7 @@ RK3566 **does not reuse** RK3326 images. Published builds use two image lines; t
 
 | Brand | Models (Specific image) |
 |-------|--------|
-| Diium | D50 Plus |
+| Diium | D50 Plus, D50 Ultra |
 | GameMT | E5P, E6P |
 | MiniLoong | Pocket1 |
 | Powkiddy | X55, X35S, X35H |

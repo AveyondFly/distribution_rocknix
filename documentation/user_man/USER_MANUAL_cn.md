@@ -101,7 +101,7 @@ ROM、BIOS 与版权合规由用户自行负责；请将合法拥有的游戏文
 
 | 品牌 | 型号（Specific 镜像） |
 |------|----------------------|
-| Diium | D50 Plus |
+| Diium | D50 Plus、D50 Ultra |
 | GameMT | E5P、E6P |
 | MiniLoong | Pocket1 |
 | Powkiddy | X55、X35S、X35H |

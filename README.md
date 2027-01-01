@@ -68,7 +68,7 @@ Independent ports apps:
 #### RK3566 Devices — Specific image
 | Brand | Models |
 |-------|--------|
-| Diium | D50 Plus |
+| Diium | D50 Plus, D50 Ultra |
 | GameMT | E5P, E6P |
 | MiniLoong | Pocket1 |
 | Miyoo | Flip |

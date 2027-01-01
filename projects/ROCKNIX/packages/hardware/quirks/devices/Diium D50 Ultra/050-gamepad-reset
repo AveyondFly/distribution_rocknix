@@ -1,0 +1,58 @@
+#!/bin/sh
+# D50 Ultra internal gamepad needs USB unbind AFTER the UI is up, then UI restart.
+# Works for both UIs: swui5.service (SwitchUI5) or essway.service (EmulationStation).
+# Detach a worker so autostart does not block waiting for the UI.
+LOG=/storage/gamepad-reset.log
+echo "=== autostart hook $(date) ===" >> "$LOG"
+setsid /bin/sh -c '
+LOG=/storage/gamepad-reset.log
+echo "--- worker start $(date) ---" >> "$LOG"
+SVC=""
+i=0
+while [ $i -lt 180 ]; do
+  if systemctl is-active swui5.service 2>/dev/null | grep -q "^active$"; then SVC=swui5.service; break; fi
+  if systemctl is-active essway.service 2>/dev/null | grep -q "^active$"; then SVC=essway.service; break; fi
+  sleep 1
+  i=$((i+1))
+done
+echo "ui service [${SVC:-none}] active after ${i}s" >> "$LOG"
+[ -n "$SVC" ] || exit 0
+sleep 8
+dev=""
+i=0
+while [ $i -lt 30 ]; do
+  for d in /sys/bus/usb/devices/*; do
+    [ -f "$d/idVendor" ] || continue
+    [ -f "$d/idProduct" ] || continue
+    if [ "$(cat "$d/idVendor" 2>/dev/null)" = "2345" ] && [ "$(cat "$d/idProduct" 2>/dev/null)" = "e050" ]; then
+      dev=$(basename "$d")
+      break
+    fi
+  done
+  [ -n "$dev" ] && break
+  sleep 1
+  i=$((i+1))
+done
+if [ -z "$dev" ]; then
+  echo "gamepad not found" >> "$LOG"
+  exit 0
+fi
+echo "found $dev: $(lsusb 2>/dev/null | grep -i 2345)" >> "$LOG"
+echo "$dev" > /sys/bus/usb/drivers/usb/unbind 2>/dev/null || true
+sleep 2
+i=0
+while [ $i -lt 20 ]; do
+  if [ -e "/sys/bus/usb/devices/$dev/idVendor" ] && [ -e /dev/input/js0 ]; then
+    break
+  fi
+  sleep 1
+  i=$((i+1))
+done
+echo "after unbind: $(lsusb 2>/dev/null | grep -i 2345) js=$(ls /dev/input/js* 2>/dev/null | tr "\n" " ")" >> "$LOG"
+sleep 6
+systemctl restart "$SVC"
+sleep 3
+echo "$SVC restarted: $(systemctl is-active "$SVC" 2>/dev/null)" >> "$LOG"
+echo "--- worker done $(date) ---" >> "$LOG"
+' </dev/null >/dev/null 2>&1 &
+exit 0

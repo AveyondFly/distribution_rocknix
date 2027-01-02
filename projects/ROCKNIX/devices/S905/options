@@ -51,7 +51,7 @@
     MALI_FAMILY="bifrost-g31"
 
   # Xorg Graphic drivers to use (Amlogic kernel driver is provided by gpu-aml)
-    GRAPHIC_DRIVERS="mali"
+    GRAPHIC_DRIVERS="mali panfrost"
 
   # For maximum cross compatbility
     PREFER_GLES="yes"
